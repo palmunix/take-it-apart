@@ -88,7 +88,7 @@ node build-harness.mjs      # writes test-harness.html with the CDN widget stubb
 node --check app.js && node --check data.js
 ```
 
-Open `test-harness.html` over any static server and load `page-tests.js` — **95 assertions**,
+Open `test-harness.html` over any static server and load `page-tests.js` — **96 assertions**,
 run against the real page in a browser, covering:
 
 - data integrity for all four objects: unique ids and names, no part outside the frame, facts long
@@ -105,6 +105,36 @@ run against the real page in a browser, covering:
 - layout: no horizontal overflow, focus surviving a toggle
 
 The harness stubs `polli-connect` and `fetch`, so the suite is deterministic and spends no credits.
+
+## Auditing the facts against a model
+
+The hand-written facts only help if a model can explain them without adding anything. `audit-why.mjs`
+checks that directly: for every part it sends the real `WHY_SYSTEM` (read out of `app.js`, so the audit
+tests what ships), then hands the answer to a second, stricter pass that has to quote any detail the
+prompt did not contain.
+
+```bash
+node audit-why.mjs --base http://localhost:8080/v1 --model <model> --key <key> --jobs 4
+```
+
+It writes `audit-why.json` and prints a short report. It is worth running against any cheap local model:
+if a weaker model stays inside the facts, the prompt is doing its job rather than the model's world
+knowledge.
+
+The first run scored 6 of 32. The leaks had a consistent shape — **contrast and consequence**: *"the only
+part that"*, *"rather than"*, *"nothing else would"*, *"if you removed it"*. Those need knowledge of the
+other seven parts, which is precisely what the model is not given. Adding one line that forbids
+comparisons and consequences scored 26, and grounding the checker in the exact prompt the model received
+(rather than just the fact) scored **28 of 32**. The four that remain are one-step consequences the prompt
+explicitly allows, such as "the strip trips" being described as switching the kettle off.
+
+Two findings that were about the harness, not the app, are worth knowing if you extend it:
+
+- A small `max_tokens` looks exactly like a bad answer. The model spends ~150 tokens reasoning before it
+  writes, so a tight budget truncates mid-sentence and leaves the second pass with nothing to check. The
+  script now flags truncation as its own category.
+- The second pass must be given everything the first pass was given. Checking an answer against the fact
+  alone flags the model for using the absence text, the object name or the part name.
 
 ## Why the drawings are SVG and not images
 

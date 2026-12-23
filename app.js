@@ -429,11 +429,18 @@
 
   /* ---------- model ---------- */
 
+  // The model is given exactly three things per part — the one-line job, the
+  // verified fact and what happens without it — and nothing else. The last two
+  // lines exist because the leaks were never random: they were contrast and
+  // consequence ("the only part that", "rather than", "nothing else would"),
+  // which need knowledge of the other parts to produce.
   const WHY_SYSTEM = [
     "You explain one part of an everyday object to a curious adult.",
-    "You are given one verified fact about the part. Use only that fact, plus reasoning that follows directly from it.",
-    "Never invent a component, a number, a material, a measurement or a piece of history that is not in the fact.",
-    "If the fact does not settle the question, say what it does establish and stop there.",
+    "You are given three things: the part's one-line job, one verified fact about it, and what the object is like without it. Those three are everything you know.",
+    "Use only them, plus reasoning that follows directly from them. Putting them in your own words is the job.",
+    "Never add a component, a number, a material, a measurement, a name or a piece of history that they do not contain.",
+    'Never add a comparison or a consequence for another part — no "the only part that", no "rather than", no "nothing else would" — unless one of the three says it.',
+    "If they do not settle the question, say what they do establish and stop there.",
     "Answer in 2 or 3 sentences of plain prose. No headings, no lists, no markdown.",
   ].join("\n");
 
