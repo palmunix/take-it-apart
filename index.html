@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Take it apart — open an everyday thing and find out what each part is for</title>
+<meta name="description" content="Pull a ballpoint pen, a padlock, an LED bulb or a kettle apart piece by piece, learn what each part is really for, then put it back together from memory." />
+<script defer src="https://cdn.jsdelivr.net/npm/@pollinations/ui@0.1.0-alpha.20/dist/connect.js"></script>
+<style>
+  :root {
+    --bg: #0a0e14;
+    --panel: #121822;
+    --panel-2: #172030;
+    --line: #24303f;
+    --text: #e8eef7;
+    --muted: #93a1b5;
+    --accent: #7dd3fc;
+    --accent-deep: #2b8db8;
+    --good: #4ade80;
+    --warn: #fbbf24;
+    --bad: #fb8a8a;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font: 16px/1.6 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 28px 20px 96px; }
+
+  .topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .who { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .mark {
+    flex: 0 0 auto; width: 38px; height: 38px; border-radius: 11px;
+    display: grid; place-items: center;
+    background: linear-gradient(160deg, var(--accent), var(--accent-deep));
+    color: #06131a; font-weight: 800; font-size: 19px;
+    box-shadow: 0 6px 18px rgba(125, 211, 252, .22);
+  }
+  h1 { font-size: 22px; margin: 0; letter-spacing: -.01em; }
+  .sub { color: var(--muted); margin: 10px 0 20px; max-width: 70ch; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 12px; font-weight: 600; letter-spacing: .02em;
+    padding: 4px 10px; border-radius: 999px;
+    background: rgba(74, 222, 128, .12); color: var(--good);
+    border: 1px solid rgba(74, 222, 128, .3);
+    white-space: nowrap;
+  }
+  .pill[hidden] { display: none; }
+
+  .card {
+    background: var(--panel); border: 1px solid var(--line);
+    border-radius: 14px; padding: 18px; margin-bottom: 16px;
+  }
+
+  /* object picker */
+  .objects { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+  .chip {
+    font: inherit; font-size: 13.5px; font-weight: 600;
+    color: var(--text); background: var(--panel-2);
+    border: 1px solid var(--line); border-radius: 999px;
+    padding: 8px 15px; cursor: pointer;
+    transition: border-color .15s, background .15s, color .15s;
+  }
+  .chip:hover { border-color: #3a4b60; }
+  .chip[aria-pressed="true"] {
+    background: rgba(125, 211, 252, .13);
+    border-color: rgba(125, 211, 252, .5);
+    color: var(--accent);
+  }
+  .chip:focus-visible, button:focus-visible, a:focus-visible {
+    outline: 2px solid var(--accent); outline-offset: 2px;
+  }
+
+  /* stage */
+  .stage-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 340px); gap: 16px; align-items: start; }
+  @media (max-width: 840px) { .stage-grid { grid-template-columns: minmax(0, 1fr); } }
+
+  .stage { position: relative; padding: 6px; }
+  /* The frame is fitted to the drawing in JS, so the element only needs to
+     hand the SVG a box. meet keeps the object centred whatever its shape. */
+  .stage svg {
+    display: block; width: 100%; height: 460px; max-width: 100%; margin: 0 auto;
+    touch-action: manipulation; overflow: visible;
+  }
+  @media (max-width: 840px) { .stage svg { height: 380px; } }
+  @media (max-width: 420px) { .stage svg { height: 320px; } }
+  .ghost { opacity: .06; pointer-events: none; }
+  .part { cursor: pointer; }
+  .part:hover .outline, .part.is-active .outline {
+    stroke: var(--accent); stroke-width: 2.5; stroke-dasharray: 5 4;
+  }
+  .outline { fill: none; stroke: transparent; stroke-width: 2.5; transition: stroke .15s; }
+  /* The outline copy of the geometry must never paint the original fills. */
+  .outline * { fill: none !important; stroke: inherit; }
+  .part.is-out { opacity: .16; }
+  .part.is-out .outline { stroke: rgba(125, 211, 252, .5); stroke-dasharray: 3 5; }
+  @media (prefers-reduced-motion: reduce) { .part { transition: none; } }
+
+  /* the tray of loose pieces */
+  #trayWrap { margin-top: 12px; border-top: 1px dashed var(--line); padding-top: 12px; }
+  #trayWrap[hidden] { display: none; }
+  .tray-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+  .tray-head h3 { margin: 0; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+  #trayCount { font-size: 12.5px; color: var(--muted); }
+  #tray { display: flex; flex-wrap: wrap; gap: 8px; }
+  .tile {
+    display: flex; flex-direction: column; align-items: center; gap: 2px;
+    width: 84px; padding: 6px 4px 5px; cursor: pointer;
+    background: var(--panel-2); border: 1px solid var(--line); border-radius: 10px;
+    color: var(--text); font: inherit;
+  }
+  .tile:hover { border-color: var(--accent); }
+  .tile .tilesvg { width: 100%; height: 52px; display: block; }
+  .tile .tilecap {
+    font-size: 10.5px; line-height: 1.25; color: var(--muted); text-align: center;
+    max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .tile:hover .tilecap { color: var(--accent); }
+
+  .stage-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 6px; flex-wrap: wrap; }
+  .stage-head h2 { font-size: 15px; margin: 0; letter-spacing: .02em; text-transform: uppercase; color: var(--muted); }
+  .count { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .blurb { color: var(--muted); font-size: 14px; margin: 0 0 12px; max-width: 62ch; }
+
+  /* part card */
+  .partcard { min-height: 260px; display: flex; flex-direction: column; }
+  .partcard h3 { margin: 2px 0 4px; font-size: 18px; }
+  .partcard .short { color: var(--accent); font-size: 13.5px; font-weight: 600; margin: 0 0 12px; }
+  .partcard .fact { margin: 0 0 12px; font-size: 14.5px; }
+  .partcard .absence {
+    font-size: 13.5px; color: var(--muted);
+    border-left: 2px solid var(--line); padding-left: 10px; margin: 0 0 14px;
+  }
+  .partcard .absence b { color: var(--warn); font-weight: 600; }
+  .empty { color: var(--muted); font-size: 14.5px; margin: 0; }
+
+  .row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; }
+  button.act {
+    font: inherit; font-size: 13.5px; font-weight: 650;
+    border-radius: 10px; padding: 9px 14px; cursor: pointer;
+    border: 1px solid var(--line); background: var(--panel-2); color: var(--text);
+    transition: border-color .15s, background .15s, opacity .15s;
+  }
+  button.act:hover:not(:disabled) { border-color: #3a4b60; }
+  button.act.primary { background: var(--accent); border-color: var(--accent); color: #06131a; }
+  button.act.primary:hover:not(:disabled) { background: #9ddffc; }
+  button.act:disabled { opacity: .45; cursor: not-allowed; }
+
+  .why { margin-top: 14px; padding-top: 14px; border-top: 1px dashed var(--line); font-size: 14.5px; }
+  .why[hidden] { display: none; }
+  .why .q { color: var(--muted); font-size: 13px; margin: 0 0 6px; }
+  .why .a { margin: 0; }
+  .spinner { display: inline-block; width: 12px; height: 12px; border: 2px solid var(--line); border-top-color: var(--accent); border-radius: 50%; animation: spin .7s linear infinite; vertical-align: -1px; margin-right: 6px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 2s; } }
+
+  /* quiz */
+  .quiz { margin-top: 8px; }
+  .quiz[hidden] { display: none; }
+  .quiz h3 { margin: 0 0 6px; font-size: 16px; }
+  .quiz .clue { color: var(--muted); font-size: 14px; margin: 0 0 14px; }
+  .quiz .clue b { color: var(--text); }
+  .opts { display: grid; gap: 8px; }
+  .opt {
+    font: inherit; text-align: left; font-size: 14.5px;
+    border-radius: 10px; padding: 11px 14px; cursor: pointer;
+    border: 1px solid var(--line); background: var(--panel-2); color: var(--text);
+    transition: border-color .15s, background .15s;
+  }
+  .opt:hover:not(:disabled) { border-color: #3a4b60; }
+  .opt:disabled { cursor: default; }
+  .opt.right { border-color: rgba(74, 222, 128, .6); background: rgba(74, 222, 128, .12); }
+  .opt.wrong { border-color: rgba(251, 138, 138, .6); background: rgba(251, 138, 138, .1); }
+  .verdict { font-size: 14px; margin: 12px 0 0; min-height: 22px; }
+  .verdict.good { color: var(--good); }
+  .verdict.bad { color: var(--bad); }
+
+  .status { min-height: 22px; font-size: 13.5px; color: var(--muted); margin: 4px 0 0; }
+  .status.err { color: var(--bad); }
+
+  .note { font-size: 13px; color: var(--muted); }
+  #connectBanner { margin-bottom: 16px; }
+  #connectBanner polli-connect { display: block; }
+  #connectBanner polli-connect > div { justify-content: flex-start !important; }
+  #connectBanner[hidden] { display: none; }
+
+  footer { margin-top: 26px; color: var(--muted); font-size: 13px; }
+  footer a { color: var(--accent); }
+  .badge { margin-top: 14px; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topbar">
+    <div class="who">
+      <div class="mark" aria-hidden="true">T</div>
+      <div>
+        <h1>Take it apart</h1>
+      </div>
+    </div>
+    <span class="pill" id="connPill" hidden>connected</span>
+  </div>
+
+  <p class="sub">
+    Open an everyday thing piece by piece and find out what each part is really for.
+    Every fact here is written down, not guessed — then ask the model why a part matters,
+    and it may only use that fact. When the thing is in pieces, put it back together from memory.
+  </p>
+
+  <div id="connectBanner">
+    <polli-connect budget="2" expiry="7" label="Sign in to ask why"></polli-connect>
+    <p class="note">You can take everything apart and play the rebuild without signing in. Signing in is only needed for the “why does this matter” question, paid from your own balance.</p>
+  </div>
+
+  <div class="objects" id="objects" role="group" aria-label="Choose an object"></div>
+
+  <div class="stage-grid">
+    <section class="card stage" aria-labelledby="stageTitle">
+      <div class="stage-head">
+        <h2 id="stageTitle">The object</h2>
+        <span class="count" id="count">0 of 0 parts out</span>
+      </div>
+      <p class="blurb" id="blurb"></p>
+      <svg id="svg" viewBox="0 0 400 400" role="group" aria-labelledby="svgTitle" aria-describedby="svgHelp">
+        <title id="svgTitle">Cutaway of the object</title>
+        <desc id="svgHelp">Select a part with the mouse or keyboard to take it out. Taken-out parts move to the tray below.</desc>
+        <g id="parts"></g>
+      </svg>
+      <div id="trayWrap" hidden>
+        <div class="tray-head">
+          <h3>On the table</h3>
+          <span id="trayCount"></span>
+        </div>
+        <div id="tray"></div>
+      </div>
+      <p class="status" id="status" role="status" aria-live="polite"></p>
+      <div class="row">
+        <button class="act" id="allBtn" type="button">Take everything out</button>
+        <button class="act" id="resetBtn" type="button">Put it back together</button>
+      </div>
+    </section>
+
+    <aside class="card partcard" aria-live="polite" id="side">
+      <h3 id="partName">Pick a part</h3>
+      <p class="short" id="partShort"></p>
+      <p class="fact" id="partFact">Nothing is out yet.</p>
+      <p class="absence" id="partAbsence" hidden></p>
+      <div class="row">
+        <button class="act primary" id="whyBtn" type="button" disabled>Why does this matter?</button>
+      </div>
+      <div class="why" id="whyBox" hidden>
+        <p class="q" id="whyQ"></p>
+        <p class="a" id="whyA"></p>
+      </div>
+    </aside>
+  </div>
+
+  <section class="card quiz" id="quiz" hidden aria-live="polite">
+    <h3>The rebuild</h3>
+    <p class="clue" id="clue"></p>
+    <div class="opts" id="opts"></div>
+    <p class="verdict" id="verdict" role="status" aria-live="polite"></p>
+    <div class="row">
+      <button class="act primary" id="nextBtn" type="button" hidden>Next one</button>
+      <button class="act" id="againBtn" type="button" hidden>Play again</button>
+    </div>
+  </section>
+
+  <footer>
+    Built for the <a href="https://github.com/pollinations/pollinations/issues/24040">take it apart quest</a>
+    on Pollinations. The parts, the drawings and the facts are written by hand; the model is only
+    allowed to explain a fact, never to add one.
+    <div class="badge">
+      <a href="https://pollinations.ai/?ref=badge"><img
+        src="https://raw.githubusercontent.com/pollinations/pollinations/main/packages/ui/src/brand/badge-made-with.svg"
+        alt="Made with pollinations.ai" height="28" /></a>
+    </div>
+  </footer>
+</div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
