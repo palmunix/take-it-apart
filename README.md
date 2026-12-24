@@ -136,6 +136,17 @@ Two findings that were about the harness, not the app, are worth knowing if you 
 - The second pass must be given everything the first pass was given. Checking an answer against the fact
   alone flags the model for using the absence text, the object name or the part name.
 
+A single part can be re-checked without walking all thirty-two, and the new verdict is merged into the
+existing report rather than replacing it:
+
+```bash
+node audit-why.mjs --only padlock/drivers,bulb/dome --jobs 2
+```
+
+Re-running the four leftovers scored three of them clean, which says more about how thin the line is
+between a consequence and an invention than about the prompt: verdicts on boundary cases move between
+runs. What the audit is good for is catching a *class* of leak, not certifying a sentence.
+
 ## Why the drawings are SVG and not images
 
 A generated image of a padlock is the exact failure the quest is about, and it is also unclickable.

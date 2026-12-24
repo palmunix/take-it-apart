@@ -158,7 +158,19 @@ async function pool(items, size, worker) {
 }
 
 const system = await whySystem();
-const parts = await loadParts();
+const allParts = await loadParts();
+
+// --only object/part,object/part re-audits just the parts whose verdict is
+// still in question, which is faster than waiting on all thirty-two.
+const only = flag("only", "")
+  .split(",")
+  .map((s) => s.trim())
+  .filter(Boolean);
+const parts = only.length
+  ? allParts.filter((p) => only.includes(p.objectId + "/" + p.partId))
+  : allParts;
+if (!parts.length) throw new Error("--only matched no parts");
+
 console.log("auditing " + parts.length + " parts against " + MODEL + " at " + BASE);
 console.log("WHY_SYSTEM loaded from app.js (" + system.length + " chars)\n");
 
@@ -178,7 +190,24 @@ const cut = results.filter((r) => !r.error && r.truncated);
 const dirty = results.filter((r) => !r.error && !r.truncated && !r.clean);
 const long = results.filter((r) => !r.error && r.sentences > 4);
 
-await writeFile(here + "audit-why.json", JSON.stringify({ base: BASE, model: MODEL, results }, null, 2));
+// A --only run merges into the existing report instead of replacing it, so a
+// partial re-audit never loses the other verdicts.
+let report = { base: BASE, model: MODEL, results };
+if (only.length) {
+  try {
+    const prev = JSON.parse(await readFile(here + "audit-why.json", "utf8"));
+    if (Array.isArray(prev.results)) {
+      const fresh = new Map(results.map((r) => [r.key, r]));
+      const merged = prev.results.map((r) => fresh.get(r.key) || r);
+      for (const r of results) if (!merged.some((m) => m.key === r.key)) merged.push(r);
+      report = { base: BASE, model: MODEL, results: merged };
+    }
+  } catch (e) {
+    // No previous report: the fresh results are the whole report.
+  }
+}
+
+await writeFile(here + "audit-why.json", JSON.stringify(report, null, 2));
 
 console.log(
   "\n\n" + (results.length - failed.length - dirty.length - cut.length) + "/" + results.length + " clean",
