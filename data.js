@@ -148,7 +148,7 @@ window.TAKE_IT_APART_OBJECTS = [
         name: "The latch",
         short: "The bolt that grabs the shackle",
         fact: "A small bar at the top of the plug that slides into a notch in the shackle. Turning the plug drags the latch out of the notch, and the spring under the shackle pops it open.",
-        absence: "the shackle stays put even with the plug turning freely.",
+        absence: "nothing holds the shackle and it comes loose.",
         svg: '<rect x="192" y="196" width="16" height="30" rx="4" fill="#d9dee8"/>'
       }
     ]
@@ -203,7 +203,7 @@ window.TAKE_IT_APART_OBJECTS = [
         id: "heatsink",
         name: "The heatsink",
         short: "Carries heat away from the chips",
-        fact: "Aluminium fins. LEDs turn most of their power into light but still make real heat, and that heat shortens their life badly — so the metal here is about lifespan, not looks.",
+        fact: "Aluminium fins. LEDs use less power than filament lamps for the same light, but still turn a lot of their power into heat — and that heat shortens the chips' life badly, so the metal here is about lifespan, not looks.",
         absence: "the chips run hot, dim sooner and die years early.",
         svg: '<rect x="164" y="208" width="72" height="56" rx="4" fill="#b9c3d1" fill-opacity=".28" stroke="#8d99ab" stroke-width="2"/><g stroke="#8d99ab" stroke-width="2.5"><path d="M170 212 v48"/><path d="M182 212 v48"/><path d="M194 212 v48"/><path d="M206 212 v48"/><path d="M218 212 v48"/><path d="M230 212 v48"/></g>'
       },
