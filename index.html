@@ -97,7 +97,7 @@
   .outline { fill: none; stroke: transparent; stroke-width: 2.5; transition: stroke .15s; }
   /* The outline copy of the geometry must never paint the original fills. */
   .outline * { fill: none !important; stroke: inherit; }
-  .part.is-out { opacity: .16; }
+  .part.is-out { opacity: .16; pointer-events: none; }
   .part.is-out .outline { stroke: rgba(125, 211, 252, .5); stroke-dasharray: 3 5; }
   @media (prefers-reduced-motion: reduce) { .part { transition: none; } }
 

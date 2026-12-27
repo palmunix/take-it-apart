@@ -91,6 +91,7 @@
   ok(app.out.length === 1 && app.out[0] === first.id, "part is out", app.out);
   const g = document.querySelector('#parts [data-part="' + first.id + '"]');
   ok(g.classList.contains("is-out"), "the drawing dims the removed part");
+  ok(getComputedStyle(g).pointerEvents === "none", "an out part does not intercept clicks", getComputedStyle(g).pointerEvents);
   ok(g.getAttribute("aria-pressed") === "true", "out part is pressed");
   ok(document.getElementById("trayWrap").hidden === false, "the tray appears");
   ok(document.getElementById("tray").children.length === 1, "one tile in the tray", document.getElementById("tray").children.length);

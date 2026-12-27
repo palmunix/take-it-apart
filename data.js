@@ -43,8 +43,8 @@ window.TAKE_IT_APART_OBJECTS = [
         id: "ink",
         name: "The ink column",
         short: "The paste that becomes the line",
-        fact: "Ballpoint ink is a thick paste, roughly a thousand times thicker than fountain-pen ink. The rolling ball drags it along the tube, and the small air gap behind it is what lets it move at all.",
-        absence: "a liquid ink would leak straight out of the back of the pen.",
+        fact: "Ballpoint ink is a thick paste that the rolling ball drags out of the tube and onto the paper. A small air gap behind the column lets it slide forward as the ball pulls it.",
+        absence: "the ball rolls dry and leaves no line on the page.",
         svg: '<rect x="194" y="140" width="12" height="150" rx="6" fill="#2f4da8"/><rect x="194" y="140" width="12" height="14" rx="6" fill="#8fa0cf"/>'
       },
       {
@@ -115,7 +115,7 @@ window.TAKE_IT_APART_OBJECTS = [
         id: "drivers",
         name: "The driver pins",
         short: "Sit on top of the key pins",
-        fact: "Five short pins at the top of each chamber, backed by the springs. They are all the same length, which is why the chamber height does the real work and not the pins themselves.",
+        fact: "One short pin at the top of each of the five chambers, backed by its spring. They are all the same length, which is why the chamber height does the real work and not the pins themselves.",
         absence: "the springs would jam the key pins down.",
         svg: '<g fill="#9fb0c9"><rect x="152" y="242" width="14" height="14" rx="2"/><rect x="176" y="242" width="14" height="14" rx="2"/><rect x="200" y="242" width="14" height="14" rx="2"/><rect x="224" y="242" width="14" height="14" rx="2"/><rect x="248" y="242" width="14" height="14" rx="2"/></g>'
       },
@@ -156,7 +156,7 @@ window.TAKE_IT_APART_OBJECTS = [
   {
     id: "bulb",
     name: "LED bulb",
-    blurb: "The glass is only a cover. What makes the light is a board of chips the size of a fingernail.",
+    blurb: "The frosted polycarbonate dome is only a cover. What makes the light is a board of chips the size of a fingernail.",
     viewBox: "0 0 400 400",
     parts: [
       {
@@ -260,7 +260,7 @@ window.TAKE_IT_APART_OBJECTS = [
         name: "The steam switch",
         short: "Cuts the power when the water boils",
         fact: "Two different metals bonded into one strip. Heat makes them expand by different amounts, so the strip bends — and the bend flips a switch. It is the same trick as an old thermostat.",
-        absence: "the kettle boils until it is dry and then destroys itself.",
+        absence: "the kettle boils dry until the thermal fuse melts and cuts the power.",
         svg: '<path d="M248 250 q22 -9 26 9 q4 18 -18 21" fill="none" stroke="#c8a24a" stroke-width="5" stroke-linecap="round"/>'
       },
       {

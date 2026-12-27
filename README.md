@@ -88,7 +88,7 @@ node build-harness.mjs      # writes test-harness.html with the CDN widget stubb
 node --check app.js && node --check data.js
 ```
 
-Open `test-harness.html` over any static server and load `page-tests.js` — **96 assertions**,
+Open `test-harness.html` over any static server and load `page-tests.js` — **97 assertions**,
 run against the real page in a browser, covering:
 
 - data integrity for all four objects: unique ids and names, no part outside the frame, facts long
